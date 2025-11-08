@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Carte de visite personnalisable</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+    margin: 0;
+  }
+
+  .form-container {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 15px;
+    width: 320px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  .form-container h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #00ffff;
+  }
+
+  input[type="text"], input[type="tel"], input[type="file"], select, input[type="color"] {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #00ffff;
+    color: #001f2d;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+  }
+
+  button:hover {
+    background: #02d1b3;
+  }
+
+  .card {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    margin-top: 20px;
+    position: relative;
+  }
+
+  .card img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid;
+    margin-bottom: 12px;
+  }
+
+  .card h3 {
+    margin: 6px 0;
+  }
+
+  .card p {
+    margin: 3px 0;
+  }
+
+  #downloadBtn {
+    margin-top: 12px;
+    background: #ffcc00;
+    color: #001f2d;
+  }
+
+  #downloadBtn:hover {
+    background: #ffd633;
+  }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Créer ta carte</h2>
+  <input type="file" id="photo" accept="image/*">
+  <input type="text" id="name" placeholder="Ton nom complet">
+  <input type="text" id="job" placeholder="Ton métier ou rôle">
+  <input type="tel" id="phone" placeholder="Ton numéro de téléphone">
+  
+  <label>Format :</label>
+  <select id="format">
+    <option value="320x180">9×5 cm (standard)</option>
+    <option value="300x150">8×4 cm</option>
+    <option value="360x200">Custom large</option>
+  </select>
+
+  <label>Couleur fond :</label>
+  <input type="color" id="bgColor" value="#ffffff22">
+  <label>Couleur texte :</label>
+  <input type="color" id="textColor" value="#00ffff">
+  <label>Couleur bordure photo :</label>
+  <input type="color" id="borderColor" value="#00ffff">
+
+  <button onclick="generateCard()">Créer la carte</button>
+</div>
+
+<div class="card" id="card">
+  <img id="cardPhoto" src="" alt="Photo">
+  <h3 id="cardName">Nom ici</h3>
+  <p id="cardJob">Métier ici</p>
+  <p id="cardPhone">Téléphone ici</p>
+  <button id="downloadBtn" onclick="downloadCard()">Télécharger</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+function generateCard() {
+  const name = document.getElementById("name").value.trim();
+  const job = document.getElementById("job").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const photoInput = document.getElementById("photo");
+  const card = document.getElementById("card");
+
+  if(!name || !job || !phone) {
+    alert("Merci de remplir tous les champs !");
+    return;
+  }
+
+  // Texte
+  document.getElementById("cardName").textContent = name;
+  document.getElementById("cardJob").textContent = job;
+  document.getElementById("cardPhone").textContent = phone;
+
+  // Format
+  const fmt = document.getElementById("format").value.split('x');
+  card.style.width = fmt[0] + "px";
+  card.style.height = fmt[1] + "px";
+
+  // Couleurs
+  card.style.background = document.getElementById("bgColor").value;
+  document.getElementById("cardName").style.color = document.getElementById("textColor").value;
+  document.getElementById("cardJob").style.color = document.getElementById("textColor").value;
+  document.getElementById("cardPhone").style.color = document.getElementById("textColor").value;
+  document.getElementById("cardPhoto").style.borderColor = document.getElementById("borderColor").value;
+
+  // Photo
+  const photo = document.getElementById("cardPhoto");
+  if(photoInput.files && photoInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) { photo.src = e.target.result; };
+    reader.readAsDataURL(photoInput.files[0]);
+  } else {
+    photo.src = "https://i.pravatar.cc/150?u=default";
+  }
+
+  card.style.display = "block";
+  card.scrollIntoView({ behavior: "smooth" });
+}
+
+function downloadCard() {
+  const card = document.getElementById("card");
+  html2canvas(card).then(canvas => {
+    const link = document.createElement("a");
+    link.download = "carte_de_visite.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  });
+}
+</script>
+
+</body>
+</html>
